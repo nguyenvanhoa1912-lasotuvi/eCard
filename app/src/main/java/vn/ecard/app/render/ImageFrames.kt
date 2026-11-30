@@ -48,8 +48,8 @@ object ImageFrames {
         Entry("noel_04", "Thông · nến", XMAS, RectF(0.27f, 0.12f, 0.86f, 0.60f), "#962228", "#2D4A2E", "#B08A3E"),
         Entry("noel_05", "Xe tuần lộc", XMAS, RectF(0.15f, 0.12f, 0.85f, 0.58f), "#962228", "#2D4A2E", "#B08A3E"),
         // ── Năm mới dương lịch (in sẵn 2027) ──
-        Entry("ny_01", "Đỏ · 2027", NY, RectF(0.19f, 0.15f, 0.81f, 0.66f), "#B01E23", "#6E1A1A", "#C9A24E", expires = NY_END),
-        Entry("ny_02", "Trắng vàng · 2027", NY, RectF(0.19f, 0.15f, 0.81f, 0.66f), "#A8781F", "#5E4A22", "#C9A24E", expires = NY_END),
+        Entry("ny_01", "Đỏ · 2027", NY, RectF(0.21f, 0.19f, 0.77f, 0.63f), "#B01E23", "#6E1A1A", "#C9A24E", expires = NY_END),
+        Entry("ny_02", "Trắng vàng · 2027", NY, RectF(0.21f, 0.19f, 0.77f, 0.63f), "#A8781F", "#5E4A22", "#C9A24E", expires = NY_END),
         Entry("ny_03", "Kim tuyến · 2027", NY, RectF(0.15f, 0.34f, 0.85f, 0.69f), "#9C7424", "#5E4A22", "#C9A24E", hideTitle = true, expires = NY_END),
         Entry("ny_04", "Pháo hoa hồng", NY, RectF(0.16f, 0.28f, 0.84f, 0.67f), "#B5524A", "#7A4A40", "#C9A24E", hideTitle = true, expires = NY_END),
         // ── Tết Nguyên Đán ──
