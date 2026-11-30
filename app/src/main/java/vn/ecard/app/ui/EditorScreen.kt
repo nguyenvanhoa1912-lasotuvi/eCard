@@ -91,7 +91,7 @@ private fun specFor(o: Occasion, phrase: Phrase?, old: CardSpec? = null): CardSp
     return base.copy(
         occasion = o,
         tone = if (old == null || old.tone == Tone.auto(old.occasion)) Tone.auto(o) else old.tone,
-        frame = if (ThemeFrames.has(o)) (if (old != null && old.frame > 0 && ThemeFrames.has(old.occasion)) old.frame else 1) else 0,
+        frame = if (ThemeFrames.has(o)) (if (old != null && old.frame > 0 && ThemeFrames.has(old.occasion)) old.frame.coerceAtMost(ThemeFrames.labels(o).size) else 1) else 0,
         title = Lang.values().associateWith { o.title.get(it) },
         message = if (ph != null) Lang.values().associateWith { ph.text.get(it) } else emptyMap()
     )

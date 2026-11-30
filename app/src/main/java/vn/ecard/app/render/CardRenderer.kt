@@ -54,7 +54,8 @@ object CardRenderer {
             val tc = spec.textColor ?: fr.title
             val bc = spec.textColor ?: fr.body
             val sh = spec.textColor != null && ((luminance(spec.textColor) > 0.6f) != fr.dark)
-            drawTexts(cv, w, h, u, spec, tc, bc, sh, fr.ornament, fr.area, fr.divider, fr.area.right)
+            val ts = if (fr.hideTitle) spec.copy(title = emptyMap()) else spec
+            drawTexts(cv, w, h, u, ts, tc, bc, sh, fr.ornament, fr.area, fr.divider, fr.area.right)
             return
         }
 

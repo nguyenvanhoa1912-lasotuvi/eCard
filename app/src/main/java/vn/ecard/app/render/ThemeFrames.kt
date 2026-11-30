@@ -23,7 +23,8 @@ class FrameResult(
     val body: Int,
     val ornament: Int,
     val divider: CardStyle,
-    val dark: Boolean
+    val dark: Boolean,
+    val hideTitle: Boolean = false
 )
 
 /**
@@ -44,9 +45,14 @@ object ThemeFrames {
         else -> null
     }
 
-    fun has(o: Occasion): Boolean = group(o) != null
+    fun has(o: Occasion): Boolean = group(o) != null || ImageFrames.list(o).isNotEmpty()
 
-    fun labels(o: Occasion): List<String> = when (group(o)) {
+    /** Số khung vẽ vector của dịp (khung ảnh đánh số tiếp theo). */
+    private fun vectorCount(o: Occasion): Int = if (group(o) != null) 3 else 0
+
+    fun labels(o: Occasion): List<String> = vectorLabels(o) + ImageFrames.list(o).map { it.label }
+
+    private fun vectorLabels(o: Occasion): List<String> = when (group(o)) {
         Group.TET -> listOf("Câu đối đỏ", "Mai đào · đèn lồng", "Pháo · lì xì")
         Group.BIRTHDAY -> listOf("Bánh kem", "Bóng bay", "Quà · ruy băng")
         Group.WEDDING -> listOf("Song hỷ 囍", "Vòng hoa hồng", "Nhẫn đôi")
@@ -58,6 +64,12 @@ object ThemeFrames {
 
     fun draw(cv: Canvas, w: Float, h: Float, o: Occasion, index: Int): FrameResult {
         val u = w / 1000f
+        val vc = vectorCount(o)
+        val imgs = ImageFrames.list(o)
+        if (index > vc && imgs.isNotEmpty()) {
+            return ImageFrames.draw(cv, w, h, imgs[(index - vc - 1).coerceIn(0, imgs.size - 1)])
+        }
+        if (vc == 0 && imgs.isNotEmpty()) return ImageFrames.draw(cv, w, h, imgs[0])
         val i = index.coerceIn(1, 3)
         return when (group(o)) {
             Group.TET -> when (i) { 1 -> tetCouplet(cv, w, h, u); 2 -> tetBlossom(cv, w, h, u); else -> tetFirecracker(cv, w, h, u) }

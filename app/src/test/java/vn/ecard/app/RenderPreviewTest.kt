@@ -30,7 +30,7 @@ class RenderPreviewTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         CardFonts.init(ctx)
         val out = File("build/previews").apply { mkdirs() }
-        val occs = listOf(Occasion.TET, Occasion.BIRTHDAY, Occasion.WEDDING, Occasion.LONGEVITY, Occasion.CONDOLENCE, Occasion.MID_AUTUMN)
+        val occs = listOf(Occasion.TET, Occasion.BIRTHDAY, Occasion.WEDDING, Occasion.LONGEVITY, Occasion.CONDOLENCE, Occasion.MID_AUTUMN, Occasion.CHRISTMAS, Occasion.NEW_YEAR)
         for (o in occs) {
             val ph = PhraseLibrary.byOccasion(o).first()
             for (f in 1..ThemeFrames.labels(o).size) {

@@ -42,6 +42,7 @@ object CardFonts {
     private val extra = HashMap<CardFont, Typeface>()
 
     fun init(ctx: android.content.Context) {
+        ImageFrames.init(ctx)
         if (splash == null) splash = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.splash) }.getOrNull()
         if (petemoss == null) petemoss = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.petemoss) }.getOrNull()
         if (yujiboku == null) yujiboku = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.yujiboku) }.getOrNull()
