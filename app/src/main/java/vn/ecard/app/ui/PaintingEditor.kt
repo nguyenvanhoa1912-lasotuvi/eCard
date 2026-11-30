@@ -100,8 +100,11 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
         scope.launch {
             val full: Bitmap = withContext(Dispatchers.Default) { PaintingRenderer.render(spec, 1f) }
             withContext(Dispatchers.IO) { CardFiles.save(ctx, full) }
-            if (share) CardFiles.shareBitmap(ctx, full)
-            else Toast.makeText(ctx, "Đã lưu vào Thiệp đã lưu & Thư viện ảnh (Pictures/eCard)", Toast.LENGTH_LONG).show()
+            if (share) vn.ecard.app.ads.Ads.afterAction(ctx) { CardFiles.shareBitmap(ctx, full) }
+            else {
+                Toast.makeText(ctx, "Đã lưu vào Thiệp đã lưu & Thư viện ảnh (Pictures/eCard)", Toast.LENGTH_LONG).show()
+                vn.ecard.app.ads.Ads.afterAction(ctx)
+            }
             busy = false
         }
     }

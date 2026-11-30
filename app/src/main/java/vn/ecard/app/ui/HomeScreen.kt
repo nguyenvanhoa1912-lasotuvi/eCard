@@ -158,6 +158,14 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
                         }
                     }.padding(8.dp)
                 )
+                if (vn.ecard.app.ads.Ads.ready && vn.ecard.app.ads.Ads.privacyOptionsRequired()) {
+                    Text(
+                        "Tùy chọn quyền riêng tư quảng cáo",
+                        color = EC.Gold, fontSize = 13.sp,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { vn.ecard.app.ads.Ads.showPrivacyOptions(ctx) }.padding(8.dp)
+                    )
+                }
                 Text("eCard – Tự Tạo Thiệp · phiên bản $version", color = EC.Muted, fontSize = 11.sp)
             }
         }

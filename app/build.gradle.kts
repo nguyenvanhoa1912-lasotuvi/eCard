@@ -15,6 +15,11 @@ android {
         targetSdk = 36  // Google Play bắt buộc API 36 từ 31/8/2026
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+
+        // AdMob – App ID thật; đơn vị quảng cáo mặc định là ID THỬ NGHIỆM của Google
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-6775844569216671~2646507228"
+        buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/9214589741\"")
+        buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
     }
 
     // Khoá ký cố định: mọi bản build cùng chữ ký -> cài đè được, không mất dữ liệu
@@ -49,10 +54,16 @@ android {
             versionNameSuffix = "-github"
             signingConfig = signingConfigs.getByName("fixed")
             manifestPlaceholders["appLabel"] = "eCard (GitHub)"
+            // Bản cài tay luôn dùng quảng cáo thử nghiệm
+            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
             matchingFallbacks += listOf("release")
         }
         release {
             manifestPlaceholders["appLabel"] = "@string/app_name"
+            // Đơn vị quảng cáo THẬT cho bản Google Play (thay khi có ID từ AdMob)
+            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
             // APK cài tay: khoá cố định; AAB cho Google Play: khoá tải lên
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("fixed")
             isMinifyEnabled = true
@@ -73,6 +84,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests {
@@ -95,6 +107,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     testImplementation("junit:junit:4.13.2")

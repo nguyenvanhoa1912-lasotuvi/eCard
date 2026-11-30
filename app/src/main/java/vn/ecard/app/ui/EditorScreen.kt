@@ -141,13 +141,16 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
                 IconButton(onClick = {
                     export {
                         CardFiles.save(ctx, it)
-                        scope.launch(Dispatchers.Main) { Toast.makeText(ctx, "Đã lưu vào Thiệp đã lưu & Thư viện ảnh (Pictures/eCard)", Toast.LENGTH_LONG).show() }
+                        scope.launch(Dispatchers.Main) {
+                            Toast.makeText(ctx, "Đã lưu vào Thiệp đã lưu & Thư viện ảnh (Pictures/eCard)", Toast.LENGTH_LONG).show()
+                            vn.ecard.app.ads.Ads.afterAction(ctx)
+                        }
                     }
                 }) { Icon(Icons.Filled.Download, "Lưu") }
                 IconButton(onClick = {
                     export {
                         CardFiles.save(ctx, it)
-                        scope.launch(Dispatchers.Main) { CardFiles.shareBitmap(ctx, it) }
+                        scope.launch(Dispatchers.Main) { vn.ecard.app.ads.Ads.afterAction(ctx) { CardFiles.shareBitmap(ctx, it) } }
                     }
                 }) { Icon(Icons.Filled.Share, "Chia sẻ", tint = EC.Gold) }
             },

@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
         vn.ecard.app.render.CardFonts.init(applicationContext)
         ReminderWorker.ensureChannel(this)
         ReminderWorker.schedule(this)
+        vn.ecard.app.ads.Ads.start(this)
         handleIntent(intent)
         setContent { ECardTheme { App(pendingRequest) { pendingRequest = null } } }
     }
@@ -124,6 +125,7 @@ private fun App(external: EditRequest?, consumeExternal: () -> Unit) {
                         3 -> GalleryScreen()
                     }
                 }
+                if (tab != 3) vn.ecard.app.ads.AdBanner()
                 NavigationBar(containerColor = EC.Surface) {
                     val items = listOf("🎨" to "Tạo thiệp", "📖" to "Thư viện lời", "📅" to "Lịch nhắc", "🖼️" to "Đã lưu")
                     items.forEachIndexed { i, (icon, label) ->

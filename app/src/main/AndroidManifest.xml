@@ -11,6 +11,10 @@
         android:supportsRtl="false"
         android:theme="@style/Theme.ECard">
 
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
