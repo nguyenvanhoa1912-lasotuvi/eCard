@@ -61,9 +61,9 @@ android {
         }
         release {
             manifestPlaceholders["appLabel"] = "@string/app_name"
-            // Đơn vị quảng cáo THẬT cho bản Google Play (thay khi có ID từ AdMob)
-            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
+            // Đơn vị quảng cáo THẬT cho bản Google Play
+            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-6775844569216671/9691648915\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-6775844569216671/5234684109\"")
             // APK cài tay: khoá cố định; AAB cho Google Play: khoá tải lên
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("fixed")
             isMinifyEnabled = true
