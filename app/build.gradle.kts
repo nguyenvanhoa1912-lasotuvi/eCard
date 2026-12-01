@@ -108,6 +108,8 @@ dependencies {
 
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+    // SDK quảng cáo kéo theo androidx.fragment 1.1.0 (lỗi thời) — ép dùng bản mới
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
