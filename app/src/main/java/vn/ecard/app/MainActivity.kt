@@ -51,7 +51,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        runCatching { enableEdgeToEdge() }
+        runCatching {
+            // nền app luôn tối → biểu tượng thanh trạng thái/điều hướng luôn sáng
+            enableEdgeToEdge(
+                statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            )
+        }
         // Mỗi bước khởi động chạy riêng: một bước lỗi (WebView, WorkManager, font…) không làm app thoát
         runCatching { vn.ecard.app.render.CardFonts.init(applicationContext) }
         runCatching { ReminderWorker.ensureChannel(this) }
