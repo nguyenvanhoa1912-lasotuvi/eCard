@@ -24,9 +24,13 @@ enum class CardFont(val label: String, val family: String, val calligraphy: Bool
     SANS("Không chân", "sans-serif"),
     SCRIPT("Viết tay", "cursive"),
     CONDENSED("Chữ hẹp", "sans-serif-condensed"),
-    CALLI_BOLD("Thư pháp đậm", "splash", true, 1.2f),
-    CALLI_LIGHT("Thư pháp thanh", "petemoss", true, 1.5f),
-    CALLI_BRUSH("Thư pháp bút lông", "waterbrush", true, 1.3f),
+    CALLI_BOLD("Thư pháp đậm", "comforter", true, 1.35f),
+    CALLI_LIGHT("Thư pháp thanh", "hurricane", true, 1.45f),
+    CALLI_BRUSH("Thư pháp bút lông", "kolker", true, 1.75f),
+    CALLI_ROYAL("Hoa mỹ", "corinthia", true, 1.4f),
+    CALLI_CLASSIC("Cổ điển", "imperial", true, 1.45f),
+    CALLI_SLIM("Thanh mảnh", "italianno", true, 1.5f),
+    CALLI_SWIRL("Uốn lượn", "arizonia", true, 1.3f),
     HAND_SOFT("Viết tay mềm", "playwrite_is", true, 1.0f),
     HAND_BOLD("Viết tay đậm", "merienda", true, 1.0f),
     BRUSH_CAPS("Bút lông in hoa", "gamaamli", true, 1.0f),
@@ -35,20 +39,21 @@ enum class CardFont(val label: String, val family: String, val calligraphy: Bool
 
 /** Phông thư pháp (OFL) nạp từ res/font. Gọi init() một lần khi mở app. */
 object CardFonts {
-    private var splash: Typeface? = null
-    private var petemoss: Typeface? = null
-    private var waterbrush: Typeface? = null
     private var yujiboku: Typeface? = null
     private val extra = HashMap<CardFont, Typeface>()
 
     fun init(ctx: android.content.Context) {
         ImageFrames.init(ctx)
         PaintScenes.init(ctx)
-        if (splash == null) splash = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.splash) }.getOrNull()
-        if (petemoss == null) petemoss = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.petemoss) }.getOrNull()
         if (yujiboku == null) yujiboku = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.yujiboku) }.getOrNull()
-        if (waterbrush == null) waterbrush = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, vn.ecard.app.R.font.waterbrush) }.getOrNull()
         val more = mapOf(
+            CardFont.CALLI_BOLD to vn.ecard.app.R.font.comforter,
+            CardFont.CALLI_LIGHT to vn.ecard.app.R.font.hurricane,
+            CardFont.CALLI_BRUSH to vn.ecard.app.R.font.kolker,
+            CardFont.CALLI_ROYAL to vn.ecard.app.R.font.corinthia,
+            CardFont.CALLI_CLASSIC to vn.ecard.app.R.font.imperial,
+            CardFont.CALLI_SLIM to vn.ecard.app.R.font.italianno,
+            CardFont.CALLI_SWIRL to vn.ecard.app.R.font.arizonia,
             CardFont.HAND_SOFT to vn.ecard.app.R.font.playwrite_is,
             CardFont.HAND_BOLD to vn.ecard.app.R.font.merienda,
             CardFont.BRUSH_CAPS to vn.ecard.app.R.font.gamaamli,
@@ -59,12 +64,8 @@ object CardFonts {
     }
 
     fun typeface(f: CardFont, style: Int): Typeface = when (f) {
-        CardFont.CALLI_BOLD -> splash ?: Typeface.create(Typeface.SERIF, style)
-        CardFont.CALLI_LIGHT -> petemoss ?: Typeface.create(Typeface.SERIF, style)
-        CardFont.CALLI_BRUSH -> waterbrush ?: Typeface.create(Typeface.SERIF, style)
-        CardFont.HAND_SOFT, CardFont.HAND_BOLD, CardFont.BRUSH_CAPS, CardFont.HAND_GUIDES ->
-            extra[f] ?: Typeface.create(Typeface.SERIF, style)
-        else -> Typeface.create(f.family, style)
+        CardFont.SERIF, CardFont.SANS, CardFont.SCRIPT, CardFont.CONDENSED -> Typeface.create(f.family, style)
+        else -> extra[f] ?: Typeface.create(Typeface.SERIF, style)
     }
 
     /** Phông chữ Hán bút lông (Phồn thể), dùng cho tranh thư pháp và ấn son. */

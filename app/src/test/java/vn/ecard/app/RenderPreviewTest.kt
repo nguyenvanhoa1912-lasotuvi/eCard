@@ -34,7 +34,7 @@ class RenderPreviewTest {
         for (o in occs) {
             val ph = PhraseLibrary.byOccasion(o).first()
             for (f in 1..ThemeFrames.labels(o).size) {
-                val font = listOf(CardFont.SERIF, CardFont.CALLI_BOLD, CardFont.CALLI_LIGHT, CardFont.CALLI_BRUSH)[(o.ordinal + f) % 4]
+                val font = listOf(CardFont.SERIF, CardFont.CALLI_BOLD, CardFont.CALLI_LIGHT, CardFont.CALLI_BRUSH, CardFont.CALLI_ROYAL, CardFont.CALLI_CLASSIC, CardFont.CALLI_SLIM, CardFont.CALLI_SWIRL)[(o.ordinal + f) % 4]
                 val spec = CardSpec(
                     occasion = o, frame = f,
                     langs = listOf(Lang.VI, Lang.ZH),
@@ -58,7 +58,11 @@ class RenderPreviewTest {
         val out = File("build/previews").apply { mkdirs() }
         val cases = listOf(
             CardFont.HAND_SOFT to Occasion.BIRTHDAY, CardFont.HAND_BOLD to Occasion.TET,
-            CardFont.BRUSH_CAPS to Occasion.LONGEVITY, CardFont.HAND_GUIDES to Occasion.WEDDING
+            CardFont.BRUSH_CAPS to Occasion.LONGEVITY, CardFont.HAND_GUIDES to Occasion.WEDDING,
+            CardFont.CALLI_BOLD to Occasion.TET, CardFont.CALLI_LIGHT to Occasion.BIRTHDAY,
+            CardFont.CALLI_BRUSH to Occasion.LONGEVITY, CardFont.CALLI_ROYAL to Occasion.WEDDING,
+            CardFont.CALLI_CLASSIC to Occasion.CHRISTMAS, CardFont.CALLI_SLIM to Occasion.MID_AUTUMN,
+            CardFont.CALLI_SWIRL to Occasion.NEW_YEAR
         )
         for ((i, c) in cases.withIndex()) {
             val (font, o) = c
