@@ -1,7 +1,8 @@
 <resources>
+    <!-- Không đặt màu thanh trạng thái/điều hướng (đã lỗi thời từ Android 15): app tự vẽ tràn viền bằng enableEdgeToEdge() -->
     <style name="Theme.ECard" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
     </style>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        runCatching { enableEdgeToEdge() }
         // Mỗi bước khởi động chạy riêng: một bước lỗi (WebView, WorkManager, font…) không làm app thoát
         runCatching { vn.ecard.app.render.CardFonts.init(applicationContext) }
         runCatching { ReminderWorker.ensureChannel(this) }
