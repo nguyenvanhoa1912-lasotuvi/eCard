@@ -30,5 +30,8 @@ class PaintingPreviewTest {
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
+        // khối chữ đã được kéo lên trên và phóng to
+        val moved = PaintPresets.all[0].toSpec().copy(offX = 0.08f, offY = -0.04f, zoom = 1.25f)
+        FileOutputStream(File(out, "99_MOVED.png")).use { PaintingRenderer.render(moved, 0.5f).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

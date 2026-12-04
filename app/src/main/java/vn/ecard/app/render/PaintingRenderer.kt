@@ -52,11 +52,7 @@ object PaintingRenderer {
             val area = drawScene(cv, w, h, u, sc)
             val spec = spec0.copy(motif = Motif.NONE)
             val ctx = Ctx(w, h, u, area, false, c("#1E1A16"), Random(spec.headline.hashCode()))
-            when (spec.layout) {
-                PaintLayout.VN_FLOW -> vnFlow(cv, ctx, spec)
-                PaintLayout.VN_STEP -> vnStep(cv, ctx, spec)
-                PaintLayout.HAN_VERTICAL -> hanVertical(cv, ctx, spec)
-            }
+            texts(cv, ctx, spec)
             return
         }
         val spec = spec0
@@ -98,11 +94,20 @@ object PaintingRenderer {
         }
 
         // ── 3. Chữ ──
+        texts(cv, ctx, spec)
+    }
+
+    /** Vẽ khối chữ, có dịch chuyển / phóng to theo thao tác của người dùng. */
+    private fun texts(cv: Canvas, ctx: Ctx, spec: PaintingSpec) {
+        cv.save()
+        cv.translate(spec.offX * ctx.w, spec.offY * ctx.h)
+        if (spec.zoom != 1f) cv.scale(spec.zoom, spec.zoom, ctx.area.centerX(), ctx.area.centerY())
         when (spec.layout) {
             PaintLayout.VN_FLOW -> vnFlow(cv, ctx, spec)
             PaintLayout.VN_STEP -> vnStep(cv, ctx, spec)
             PaintLayout.HAN_VERTICAL -> hanVertical(cv, ctx, spec)
         }
+        cv.restore()
     }
 
     // ═════════════ NỀN ═════════════

@@ -56,7 +56,11 @@ data class PaintingSpec(
     val photo: Bitmap? = null,
     val photoDim: Float = 0.25f,
     /** Tranh nền vẽ sẵn (1..n). 0 = nền trơn + họa tiết tự vẽ. */
-    val scene: Int = 1
+    val scene: Int = 1,
+    /** Dịch khối chữ (tỉ lệ theo chiều rộng / chiều cao tranh) và phóng to khối chữ. */
+    val offX: Float = 0f,
+    val offY: Float = 0f,
+    val zoom: Float = 1f
 )
 
 /** Tranh nền thủy mặc vẽ sẵn (assets/paintings), khổ 4:5, có vùng để chữ riêng. */
@@ -117,7 +121,7 @@ data class PaintPreset(
         return base.copy(
             layout = layout, headline = headline, body = body, source = source,
             motif = motif, paper = paper, seal = seal, headInk = headInk,
-            photo = null, scene = scene
+            photo = null, scene = scene, offX = 0f, offY = 0f, zoom = 1f
         )
     }
 }

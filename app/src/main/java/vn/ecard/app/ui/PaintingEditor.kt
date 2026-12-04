@@ -55,6 +55,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,6 +83,7 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
     var preview by remember { mutableStateOf<ImageBitmap?>(null) }
     var tab by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var boxSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize(1, 1)) }
 
     BackHandler(onBack = onClose)
 
@@ -126,7 +130,28 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
             if (img != null) Image(
                 img, "Xem trước tranh", contentScale = ContentScale.Fit,
                 modifier = Modifier.aspectRatio(spec.aspect.w.toFloat() / spec.aspect.h).border(1.dp, EC.Gold.copy(alpha = 0.3f))
+                    .onSizeChanged { boxSize = it }
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, pan, zoomBy, _ ->
+                            val bw = boxSize.width.coerceAtLeast(1); val bh = boxSize.height.coerceAtLeast(1)
+                            val cur = spec
+                            spec = cur.copy(
+                                offX = (cur.offX + pan.x / bw).coerceIn(-0.45f, 0.45f),
+                                offY = (cur.offY + pan.y / bh).coerceIn(-0.45f, 0.45f),
+                                zoom = (cur.zoom * zoomBy).coerceIn(0.5f, 2.2f)
+                            )
+                        }
+                    }
             ) else CircularProgressIndicator()
+            if (spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f) {
+                androidx.compose.material3.TextButton(
+                    onClick = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                ) { Text("↺ Đặt lại vị trí", color = EC.Gold, fontSize = 12.sp) }
+            } else {
+                Text("Kéo để di chuyển chữ · chụm 2 ngón để phóng to/thu nhỏ", color = EC.Muted, fontSize = 10.sp,
+                    modifier = Modifier.align(Alignment.BottomCenter))
+            }
         }
         val tabs = listOf("Mẫu câu", "Bố cục · Tranh nền", "Chữ", "Ảnh nền")
         ScrollableTabRow(selectedTabIndex = tab, containerColor = EC.Surface, edgePadding = 8.dp) {
