@@ -45,8 +45,21 @@ object PaintingRenderer {
 
     private class Ctx(val w: Float, val h: Float, val u: Float, val area: RectF, val dark: Boolean, val inkMotif: Int, val rnd: Random)
 
-    fun draw(cv: Canvas, w: Float, h: Float, spec: PaintingSpec) {
+    fun draw(cv: Canvas, w: Float, h: Float, spec0: PaintingSpec) {
         val u = w / 1000f
+        val sc = if (spec0.photo == null) PaintScenes.get(spec0.scene) else null
+        if (sc != null) {
+            val area = drawScene(cv, w, h, u, sc)
+            val spec = spec0.copy(motif = Motif.NONE)
+            val ctx = Ctx(w, h, u, area, false, c("#1E1A16"), Random(spec.headline.hashCode()))
+            when (spec.layout) {
+                PaintLayout.VN_FLOW -> vnFlow(cv, ctx, spec)
+                PaintLayout.VN_STEP -> vnStep(cv, ctx, spec)
+                PaintLayout.HAN_VERTICAL -> hanVertical(cv, ctx, spec)
+            }
+            return
+        }
+        val spec = spec0
         val photo = spec.photo
         val dark = photo != null || spec.paper == Paper.DARK
         val rnd = Random(spec.headline.hashCode() * 31 + spec.motif.ordinal)
@@ -93,6 +106,24 @@ object PaintingRenderer {
     }
 
     // ═════════════ NỀN ═════════════
+
+    /** Vẽ tranh nền 4:5 phủ kín khung (cắt giữa), trả về vùng chữ đã quy đổi. */
+    private fun drawScene(cv: Canvas, w: Float, h: Float, u: Float, sc: PaintScene): RectF {
+        val sample = if (w <= 1080f / 3) 4 else if (w <= 1080f / 1.6f) 2 else 1
+        val bmp = PaintScenes.bitmap(sc.id, sample = sample)
+        val s = max(w / 1080f, h / 1350f)
+        val dw = 1080f * s; val dh = 1350f * s
+        val ox = (w - dw) / 2f; val oy = (h - dh) / 2f
+        if (bmp != null) cv.drawBitmap(bmp, null, RectF(ox, oy, ox + dw, oy + dh), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        else cv.drawColor(c("#F6EEDC"))
+        val m = 30 * u
+        // các layout tự chừa lề ~7%: nới vùng ra một chút cho cân
+        val padX = 0.05f * w; val padY = 0.04f * w
+        return RectF(
+            max(m, ox + sc.l * dw - padX), max(m, oy + sc.t * dh - padY),
+            min(w - m, ox + sc.r * dw + padX), min(h - m, oy + sc.b * dh + padY)
+        )
+    }
 
     private fun paperBg(cv: Canvas, w: Float, h: Float, u: Float, c1: Int, c2: Int, grain: Int, rnd: Random) {
         val p = Paint()

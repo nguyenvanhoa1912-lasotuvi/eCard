@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -127,7 +128,7 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
                 modifier = Modifier.aspectRatio(spec.aspect.w.toFloat() / spec.aspect.h).border(1.dp, EC.Gold.copy(alpha = 0.3f))
             ) else CircularProgressIndicator()
         }
-        val tabs = listOf("Mẫu câu", "Bố cục · Họa tiết", "Chữ", "Ảnh nền")
+        val tabs = listOf("Mẫu câu", "Bố cục · Tranh nền", "Chữ", "Ảnh nền")
         ScrollableTabRow(selectedTabIndex = tab, containerColor = EC.Surface, edgePadding = 8.dp) {
             tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
         }
@@ -181,10 +182,26 @@ private fun PresetTab(spec: PaintingSpec, onChange: (PaintingSpec) -> Unit) {
 private fun LayoutTab(spec: PaintingSpec, onChange: (PaintingSpec) -> Unit) {
     Label("Bố cục")
     ChipRow { PaintLayout.values().forEach { l -> Chip(spec.layout == l, l.icon + " " + l.label) { onChange(spec.copy(layout = l)) } } }
-    Label("Họa tiết thủy mặc")
-    ChipRow { Motif.values().forEach { m -> Chip(spec.motif == m, m.label) { onChange(spec.copy(motif = m)) } } }
-    Label("Nền")
-    ChipRow { Paper.values().forEach { p -> Chip(spec.paper == p, p.label) { onChange(spec.copy(paper = p)) } } }
+    Label("Tranh nền")
+    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        items(vn.ecard.app.render.PaintScenes.all.size) { i ->
+            val sc = vn.ecard.app.render.PaintScenes.all[i]
+            val sel = spec.scene == sc.id && spec.photo == null
+            val bmp = remember(sc.id) { vn.ecard.app.render.PaintScenes.bitmap(sc.id, thumb = true)?.asImageBitmap() }
+            Column(
+                Modifier.width(78.dp).clickable { onChange(spec.copy(scene = sc.id, photo = null)) },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (bmp != null) Image(bmp, sc.label, contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(72.dp).aspectRatio(0.8f)
+                        .border(if (sel) 2.dp else 1.dp, if (sel) EC.Gold else EC.Surface2, RoundedCornerShape(6.dp)))
+                Text(sc.label, color = if (sel) EC.Gold else EC.Muted, fontSize = 10.sp, maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+    Label("Hoặc nền trơn")
+    ChipRow { Paper.values().forEach { p -> Chip(spec.scene == 0 && spec.paper == p, p.label) { onChange(spec.copy(scene = 0, paper = p, motif = Motif.NONE)) } } }
     Label("Khổ tranh")
     ChipRow { Aspect.values().forEach { a -> Chip(spec.aspect == a, a.label) { onChange(spec.copy(aspect = a)) } } }
 }
