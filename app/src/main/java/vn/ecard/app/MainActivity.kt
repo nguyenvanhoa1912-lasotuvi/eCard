@@ -50,11 +50,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        vn.ecard.app.render.CardFonts.init(applicationContext)
-        ReminderWorker.ensureChannel(this)
-        ReminderWorker.schedule(this)
-        vn.ecard.app.ads.Ads.start(this)
-        handleIntent(intent)
+        // Mỗi bước khởi động chạy riêng: một bước lỗi (WebView, WorkManager, font…) không làm app thoát
+        runCatching { vn.ecard.app.render.CardFonts.init(applicationContext) }
+        runCatching { ReminderWorker.ensureChannel(this) }
+        runCatching { ReminderWorker.schedule(this) }
+        runCatching { vn.ecard.app.ads.Ads.start(this) }
+        runCatching { handleIntent(intent) }
         setContent { ECardTheme { App(pendingRequest) { pendingRequest = null } } }
     }
 

@@ -51,8 +51,10 @@ object Ads {
         consent.requestConsentInfoUpdate(
             activity, ConsentRequestParameters.Builder().build(),
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
-                    if (consent.canRequestAds()) initSdk(activity)
+                runCatching {
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
+                        if (consent.canRequestAds()) initSdk(activity)
+                    }
                 }
             },
             { if (consent.canRequestAds()) initSdk(activity) }
@@ -63,9 +65,11 @@ object Ads {
 
     private fun initSdk(activity: Activity) {
         if (!started.compareAndSet(false, true)) return
-        MobileAds.initialize(activity.applicationContext) {
-            ready = true
-            loadInterstitial(activity.applicationContext)
+        runCatching {
+            MobileAds.initialize(activity.applicationContext) {
+                ready = true
+                runCatching { loadInterstitial(activity.applicationContext) }
+            }
         }
     }
 
@@ -98,7 +102,7 @@ object Ads {
             override fun onAdFailedToShowFullScreenContent(e: com.google.android.gms.ads.AdError) { then(); loadInterstitial(activity.applicationContext) }
         }
         lastShown = now
-        ad.show(activity)
+        runCatching { ad.show(activity) }.onFailure { then() }
     }
 
     /** Có cần hiện nút "Tùy chọn quyền riêng tư" (người dùng châu Âu) không. */
@@ -129,13 +133,15 @@ fun AdBanner(modifier: Modifier = Modifier) {
     AndroidView(
         modifier = modifier.fillMaxWidth(),
         factory = { ctx ->
-            AdView(ctx).apply {
-                setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, widthDp))
-                adUnitId = BuildConfig.AD_BANNER
-                adListener = object : AdListener() {}
-                loadAd(AdRequest.Builder().build())
-            }
+            runCatching {
+                AdView(ctx).apply {
+                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, widthDp))
+                    adUnitId = BuildConfig.AD_BANNER
+                    adListener = object : AdListener() {}
+                    loadAd(AdRequest.Builder().build())
+                } as android.view.View
+            }.getOrElse { android.view.View(ctx) }
         },
-        onRelease = { it.destroy() }
+        onRelease = { v -> runCatching { (v as? AdView)?.destroy() } }
     )
 }
