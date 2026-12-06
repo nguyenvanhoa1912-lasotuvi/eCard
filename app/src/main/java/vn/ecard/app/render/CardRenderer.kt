@@ -168,7 +168,20 @@ object CardRenderer {
             .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED)
             .build()
 
+    /** Vẽ khối chữ, có dịch chuyển / phóng to theo thao tác của người dùng. */
     private fun drawTexts(
+        cv: Canvas, w: Float, h: Float, u: Float, spec: CardSpec,
+        titleColor: Int, bodyColor: Int, shadow: Boolean, ornamentColor: Int,
+        area: RectF, dividerStyle: CardStyle, sigX: Float
+    ) {
+        cv.save()
+        cv.translate(spec.offX * w, spec.offY * h)
+        if (spec.zoom != 1f) cv.scale(spec.zoom, spec.zoom, area.centerX(), area.centerY())
+        drawTextsCore(cv, w, h, u, spec, titleColor, bodyColor, shadow, ornamentColor, area, dividerStyle, sigX)
+        cv.restore()
+    }
+
+    private fun drawTextsCore(
         cv: Canvas, w: Float, h: Float, u: Float, spec: CardSpec,
         titleColor: Int, bodyColor: Int, shadow: Boolean, ornamentColor: Int,
         area: RectF, dividerStyle: CardStyle, sigX: Float

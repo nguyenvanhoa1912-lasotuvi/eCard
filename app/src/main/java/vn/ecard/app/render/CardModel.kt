@@ -129,5 +129,9 @@ data class CardSpec(
     /** 0 = dùng phong cách chung; 1..3 = khung chủ đề riêng của dịp. */
     val frame: Int = 0,
     /** Chữ thư pháp lớn (rỗng = không dùng). */
-    val bigWord: String = ""
+    val bigWord: String = "",
+    /** Dịch khối chữ (tỉ lệ theo chiều rộng / cao thiệp) và phóng to khối chữ. */
+    val offX: Float = 0f,
+    val offY: Float = 0f,
+    val zoom: Float = 1f
 )

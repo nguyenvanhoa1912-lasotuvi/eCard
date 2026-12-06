@@ -96,7 +96,7 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
                             Spacer(Modifier.width(8.dp))
                             Text(e.name, color = EC.Text, modifier = Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
                             Text(
-                                if (left == 0L) "Hôm nay" else "còn $left ngày",
+                                if (left == 0L) "Hôm nay" else if (left == 1L) "Ngày mai" else "còn $left ngày",
                                 color = if (left <= 3) EC.Gold else EC.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -135,8 +135,8 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
-            items(Occasion.values().filter { it.category == cat }) { o ->
-                OccasionTile(o) { onOpen(o, null) }
+            items(vn.ecard.app.data.OccasionCountdown.sort(Occasion.values().filter { it.category == cat })) { o ->
+                OccasionTile(o, vn.ecard.app.data.OccasionCountdown.daysLeft(o)) { onOpen(o, null) }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -173,7 +173,7 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
 }
 
 @Composable
-private fun OccasionTile(o: Occasion, onClick: () -> Unit) {
+private fun OccasionTile(o: Occasion, daysLeft: Long? = null, onClick: () -> Unit) {
     val bg = if (o.solemn) listOf(Color(0xFF2A2E33), Color(0xFF15171A)) else listOf(EC.Surface2, EC.Surface)
     Box(
         Modifier
@@ -190,6 +190,14 @@ private fun OccasionTile(o: Occasion, onClick: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Text(o.label, color = EC.Text, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 14.sp, maxLines = 2)
             Text(o.title.zh, color = EC.Muted, fontSize = 11.sp, maxLines = 1)
+        }
+        if (daysLeft != null && daysLeft <= 30) {
+            Text(
+                if (daysLeft == 0L) "Hôm nay" else "Còn $daysLeft ngày",
+                color = Color(0xFF3B2A1A), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.TopEnd)
+                    .background(EC.Gold, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
+            )
         }
     }
 }

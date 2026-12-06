@@ -52,6 +52,18 @@ class RenderPreviewTest {
     }
 
     @Test
+    fun renderMovedText() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        CardFonts.init(ctx)
+        val out = File("build/previews").apply { mkdirs() }
+        val ph = PhraseLibrary.byOccasion(Occasion.CHRISTMAS).first()
+        val spec = CardSpec(occasion = Occasion.CHRISTMAS, frame = 6, langs = listOf(Lang.VI),
+            message = Lang.values().associateWith { ph.text.get(it) }, signature = "Gia đình Hòa",
+            font = CardFont.CALLI_CLASSIC, offX = 0.05f, offY = 0.08f, zoom = 1.2f)
+        FileOutputStream(File(out, "98_MOVED.png")).use { CardRenderer.render(spec, 0.5f).compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun renderNewFonts() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         CardFonts.init(ctx)

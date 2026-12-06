@@ -151,3 +151,23 @@ class EventRepository(context: Context) {
     fun wasNotified(key: String): Boolean = prefs.getBoolean("n_$key", false)
     fun markNotified(key: String) = prefs.edit().putBoolean("n_$key", true).apply()
 }
+
+/** Dịp có ngày cố định trong năm → số ngày còn lại, để đẩy mục thiệp sắp tới lên đầu. */
+object OccasionCountdown {
+    private val main = mapOf(
+        "newyear" to Occasion.NEW_YEAR, "valentine" to Occasion.VALENTINE, "women83" to Occasion.WOMEN_DAY,
+        "vnwomen" to Occasion.VN_WOMEN_DAY, "teacher" to Occasion.TEACHER_DAY, "xmas" to Occasion.CHRISTMAS,
+        "tet" to Occasion.TET, "trungthu" to Occasion.MID_AUTUMN
+    )
+
+    fun daysLeft(o: Occasion, today: java.time.LocalDate = java.time.LocalDate.now()): Long? {
+        val ids = main.filterValues { it == o }.keys
+        return Holidays.list.filter { it.id in ids }.minOfOrNull { runCatching { it.daysLeft(today) }.getOrDefault(Long.MAX_VALUE) }
+    }
+
+    /** Dịp có ngày cố định xếp theo ngày gần nhất; các dịp còn lại giữ thứ tự cũ, đứng sau. */
+    fun sort(list: List<Occasion>, today: java.time.LocalDate = java.time.LocalDate.now()): List<Occasion> {
+        val dated = list.mapNotNull { o -> daysLeft(o, today)?.let { o to it } }.sortedBy { it.second }.map { it.first }
+        return dated + list.filter { it !in dated }
+    }
+}

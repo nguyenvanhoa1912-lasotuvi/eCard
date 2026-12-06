@@ -32,7 +32,9 @@ object ImageFrames {
         val ornament: String,
         val divider: CardStyle = CardStyle.WEST_CLASSIC,
         val hideTitle: Boolean = false,
-        val expires: LocalDate? = null
+        val expires: LocalDate? = null,
+        /** Nền tối → chữ sáng. */
+        val dark: Boolean = false
     )
 
     private val NY_END: LocalDate = LocalDate.of(2027, 1, 31)
@@ -52,6 +54,37 @@ object ImageFrames {
         Entry("ny_02", "Trắng vàng · 2027", NY, RectF(0.21f, 0.19f, 0.73f, 0.59f), "#A8781F", "#5E4A22", "#C9A24E", expires = NY_END),
         Entry("ny_03", "Kim tuyến · 2027", NY, RectF(0.15f, 0.34f, 0.85f, 0.69f), "#9C7424", "#5E4A22", "#C9A24E", hideTitle = true, expires = NY_END),
         Entry("ny_04", "Pháo hoa hồng", NY, RectF(0.16f, 0.28f, 0.84f, 0.67f), "#B5524A", "#7A4A40", "#C9A24E", hideTitle = true, expires = NY_END),
+        // ── Bộ mới: Noel, Noel vui, Năm mới 2027 (in sẵn tiêu đề → chỉ viết lời chúc) ──
+        Entry("xn_01", "Noel 1", XMAS, RectF(0.12f, 0.42f, 0.8f, 0.76f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_02", "Noel 2", XMAS, RectF(0.1f, 0.34f, 0.62f, 0.56f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_03", "Noel 3", XMAS, RectF(0.15f, 0.38f, 0.85f, 0.6f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_04", "Noel 4", XMAS, RectF(0.17f, 0.4f, 0.83f, 0.8f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_05", "Noel 5", XMAS, RectF(0.36f, 0.38f, 0.86f, 0.84f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_06", "Noel 6", XMAS, RectF(0.1f, 0.27f, 0.9f, 0.62f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true),
+        Entry("xn_07", "Noel 7", XMAS, RectF(0.22f, 0.63f, 0.92f, 0.95f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_08", "Noel 8", XMAS, RectF(0.14f, 0.36f, 0.86f, 0.56f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_09", "Noel 9", XMAS, RectF(0.12f, 0.34f, 0.86f, 0.66f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xn_10", "Noel 10", XMAS, RectF(0.14f, 0.42f, 0.86f, 0.86f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false, expires = NY_END),
+        Entry("xc_01", "Noel vui 1", XMAS, RectF(0.12f, 0.29f, 0.88f, 0.58f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xc_02", "Noel vui 2", XMAS, RectF(0.12f, 0.29f, 0.88f, 0.55f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xc_03", "Noel vui 3", XMAS, RectF(0.12f, 0.29f, 0.88f, 0.56f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("xc_04", "Noel vui 4", XMAS, RectF(0.12f, 0.29f, 0.88f, 0.58f), "#A51F24", "#2D4A2E", "#B08A3E", hideTitle = true, dark = false),
+        Entry("y27_01", "2027 · 1", NY, RectF(0.1f, 0.38f, 0.9f, 0.92f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_02", "2027 · 2", NY, RectF(0.1f, 0.6f, 0.9f, 0.93f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_03", "2027 · 3", NY, RectF(0.1f, 0.63f, 0.9f, 0.93f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_04", "2027 · 4", NY, RectF(0.1f, 0.52f, 0.9f, 0.93f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_05", "2027 · 5", NY, RectF(0.1f, 0.08f, 0.9f, 0.58f), "#6A2E8C", "#3E2A55", "#B08A3E", hideTitle = true, dark = false, expires = NY_END),
+        Entry("y27_06", "2027 · 6", NY, RectF(0.1f, 0.1f, 0.9f, 0.52f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_07", "2027 · 7", NY, RectF(0.1f, 0.36f, 0.9f, 0.92f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_08", "2027 · 8", NY, RectF(0.1f, 0.36f, 0.9f, 0.88f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_09", "2027 · 9", NY, RectF(0.1f, 0.06f, 0.9f, 0.6f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_10", "2027 · 10", NY, RectF(0.1f, 0.38f, 0.9f, 0.92f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_11", "2027 · 11", NY, RectF(0.1f, 0.48f, 0.9f, 0.92f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_12", "2027 · 12", NY, RectF(0.1f, 0.06f, 0.9f, 0.64f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_13", "2027 · 13", NY, RectF(0.1f, 0.55f, 0.9f, 0.82f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_14", "2027 · 14", NY, RectF(0.08f, 0.74f, 0.92f, 0.96f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_15", "2027 · 15", NY, RectF(0.1f, 0.3f, 0.9f, 0.92f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
+        Entry("y27_16", "2027 · 16", NY, RectF(0.1f, 0.36f, 0.9f, 0.9f), "#F3D27A", "#FFF6E6", "#E8C25A", hideTitle = true, dark = true, expires = NY_END),
         // ── Tết Nguyên Đán ──
         Entry("tet_01", "Hoa mai thủy mặc", TET, RectF(0.14f, 0.17f, 0.86f, 0.73f), "#B3201F", "#5A2A1E", "#C0392B", CardStyle.EAST_MODERN)
     )
@@ -115,7 +148,7 @@ object ImageFrames {
         )
         return FrameResult(
             area, Color.parseColor(e.title), Color.parseColor(e.body), Color.parseColor(e.ornament),
-            e.divider, dark = false, hideTitle = e.hideTitle
+            e.divider, dark = e.dark, hideTitle = e.hideTitle
         )
     }
 }

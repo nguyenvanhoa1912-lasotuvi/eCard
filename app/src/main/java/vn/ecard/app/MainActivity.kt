@@ -119,7 +119,10 @@ private fun App(external: EditRequest?, consumeExternal: () -> Unit) {
                 Box(Modifier.weight(1f)) {
                     when (tab) {
                         0 -> HomeScreen(
-                            upcoming = events.filter { it.enabled }.sortedBy { it.daysLeft() }.filter { it.daysLeft() <= 30 },
+                            upcoming = events.filter { it.enabled }
+                                // Lễ Tết: trong 30 ngày. Sự kiện riêng (sinh nhật, giỗ…): chỉ từ 1 ngày trước đến hết ngày đó
+                                .filter { if (it.builtIn) it.daysLeft() <= 30 else it.daysLeft() <= 1 }
+                                .sortedBy { it.daysLeft() },
                             onOpen = { o, _ -> editor = EditRequest(o) },
                             onOpenPainting = { painting = it }
                         )
