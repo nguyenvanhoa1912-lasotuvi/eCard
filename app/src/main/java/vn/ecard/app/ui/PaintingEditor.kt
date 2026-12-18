@@ -83,12 +83,13 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
     var preview by remember { mutableStateOf<ImageBitmap?>(null) }
     var tab by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var stampOn by remember { mutableStateOf(Branding.enabled(ctx)) }
     var boxSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize(1, 1)) }
 
     BackHandler(onBack = onClose)
 
-    LaunchedEffect(spec) {
-        val bmp = withContext(Dispatchers.Default) { PaintingRenderer.render(spec, 0.5f) }
+    LaunchedEffect(spec, stampOn) {
+        val bmp = withContext(Dispatchers.Default) { PaintingRenderer.render(spec, 0.5f).let { if (stampOn) Branding.stamp(it, false) else it } }
         preview = bmp.asImageBitmap()
     }
 
@@ -103,7 +104,9 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
-            val full: Bitmap = withContext(Dispatchers.Default) { PaintingRenderer.render(spec, 1f) }
+            val full: Bitmap = withContext(Dispatchers.Default) {
+                PaintingRenderer.render(spec, 1f).let { if (stampOn) Branding.stamp(it, false) else it }
+            }
             withContext(Dispatchers.IO) { CardFiles.save(ctx, full) }
             if (share) vn.ecard.app.ads.Ads.afterAction(ctx) { CardFiles.shareBitmap(ctx, full) }
             else {
@@ -143,6 +146,10 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
                         }
                     }
             ) else CircularProgressIndicator()
+            androidx.compose.material3.TextButton(
+                onClick = { stampOn = !stampOn; Branding.setEnabled(ctx, stampOn) },
+                modifier = Modifier.align(Alignment.TopEnd)
+            ) { Text(if (stampOn) "✦ Dấu eCard: Bật" else "Dấu eCard: Tắt", color = if (stampOn) EC.Gold else EC.Muted, fontSize = 11.sp) }
             if (spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f) {
                 androidx.compose.material3.TextButton(
                     onClick = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },

@@ -52,6 +52,22 @@ class RenderPreviewTest {
     }
 
     @Test
+    fun renderStamp() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        CardFonts.init(ctx)
+        val out = File("build/previews").apply { mkdirs() }
+        val cases = listOf(Occasion.CHRISTMAS to 1, Occasion.NEW_YEAR to 6, Occasion.TET to 1, Occasion.CONDOLENCE to 1)
+        for ((i, c) in cases.withIndex()) {
+            val (o, f) = c
+            val ph = PhraseLibrary.byOccasion(o).first()
+            val spec = CardSpec(occasion = o, frame = f, langs = listOf(Lang.VI),
+                message = Lang.values().associateWith { ph.text.get(it) }, signature = "Gia đình Hòa")
+            val bmp = vn.ecard.app.ui.Branding.stamp(CardRenderer.render(spec, 1f), o.solemn)
+            FileOutputStream(File(out, "97_STAMP_${i + 1}_${o.name}.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    @Test
     fun renderMovedText() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         CardFonts.init(ctx)

@@ -23,8 +23,8 @@ object CardFiles {
         cardsDir(ctx).listFiles { f -> f.extension == "png" }?.sortedByDescending { it.lastModified() } ?: emptyList()
 
     /** Lưu vào bộ sưu tập trong app + thư viện ảnh của máy (Pictures/eCard). */
-    fun save(ctx: Context, bmp: Bitmap): File {
-        val name = "eCard_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".png"
+    fun save(ctx: Context, bmp: Bitmap, solemn: Boolean = false): File {
+        val name = "eCard_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + (if (solemn) "_s" else "") + ".png"
         val f = File(cardsDir(ctx), name)
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         runCatching {
@@ -39,14 +39,14 @@ object CardFiles {
         return f
     }
 
-    fun shareBitmap(ctx: Context, bmp: Bitmap, text: String = "") {
+    fun shareBitmap(ctx: Context, bmp: Bitmap, text: String = Branding.shareText(false)) {
         val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
         val f = File(dir, "eCard.png")
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         shareFile(ctx, f, text)
     }
 
-    fun shareFile(ctx: Context, f: File, text: String = "") {
+    fun shareFile(ctx: Context, f: File, text: String = Branding.shareText(Branding.isSolemnFile(f.name))) {
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
