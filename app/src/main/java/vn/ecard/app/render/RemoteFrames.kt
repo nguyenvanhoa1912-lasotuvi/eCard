@@ -39,8 +39,8 @@ object RemoteFrames {
     val version: StateFlow<Int> = _version
 
     fun init(ctx: Context) {
-        if (dir != null) return
         val d = File(ctx.applicationContext.filesDir, "rframes").apply { mkdirs() }
+        if (dir == d && entries.isNotEmpty()) return
         dir = d
         val idx = File(d, "index.json")
         // Danh sách đã lưu dùng ngay; danh sách mới chỉ áp dụng ngay nếu trước đó chưa có gì,
