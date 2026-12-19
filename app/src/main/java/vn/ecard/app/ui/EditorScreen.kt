@@ -118,6 +118,16 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
 
     BackHandler(onBack = onClose)
 
+    // Chọn khung mạng → tải ngay ảnh đầy đủ (hiện "Đang tải khung…").
+    var frameLoading by remember { mutableStateOf(false) }
+    LaunchedEffect(spec.occasion, spec.frame, spec.photo) {
+        val rid = if (spec.photo == null) ThemeFrames.remoteId(spec.occasion, spec.frame) else null
+        if (rid != null && !vn.ecard.app.render.RemoteFrames.hasFull(rid)) {
+            frameLoading = true
+            vn.ecard.app.render.RemoteFrames.ensureFull(rid)
+            frameLoading = false
+        } else frameLoading = false
+    }
     LaunchedEffect(spec, stampOn, remoteVer) {
         val bmp = withContext(Dispatchers.Default) { CardRenderer.render(spec, 0.5f).let { if (stampOn) Branding.stamp(it, spec.occasion.solemn) else it } }
         preview = bmp.asImageBitmap()
@@ -136,15 +146,10 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
         scope.launch {
             // Khung tải từ mạng: chờ ảnh đầy đủ về máy rồi mới xuất thiệp.
             val rid = if (spec.photo == null) ThemeFrames.remoteId(spec.occasion, spec.frame) else null
-            if (rid != null && !vn.ecard.app.render.RemoteFrames.hasFull(rid)) {
-                withContext(Dispatchers.Default) { CardRenderer.render(spec, 0.5f) } // kích hoạt tải
-                var waited = 0
-                while (!vn.ecard.app.render.RemoteFrames.hasFull(rid) && waited < 20_000) { kotlinx.coroutines.delay(300); waited += 300 }
-                if (!vn.ecard.app.render.RemoteFrames.hasFull(rid)) {
-                    Toast.makeText(ctx, "Chưa tải xong khung này. Anh/chị kiểm tra kết nối mạng rồi thử lại nhé.", Toast.LENGTH_LONG).show()
-                    busy = false
-                    return@launch
-                }
+            if (rid != null && !vn.ecard.app.render.RemoteFrames.ensureFull(rid)) {
+                Toast.makeText(ctx, "Chưa tải được khung này. Anh/chị kiểm tra kết nối mạng rồi thử lại nhé.", Toast.LENGTH_LONG).show()
+                busy = false
+                return@launch
             }
             val solemn = spec.occasion.solemn
             val full = withContext(Dispatchers.Default) {
@@ -207,6 +212,17 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
                         }
                 )
             } else CircularProgressIndicator()
+            if (frameLoading) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.align(Alignment.Center)
+                        .background(Color(0xCC101828), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(Modifier.size(18.dp), color = EC.Gold, strokeWidth = 2.dp)
+                    Text("  Đang tải khung…", color = Color.White, fontSize = 14.sp)
+                }
+            }
         }
         PreviewToolbar(
             moved = spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f,
@@ -495,7 +511,7 @@ internal fun PreviewToolbar(moved: Boolean, onReset: () -> Unit, stampOn: Boolea
                     border = androidx.compose.foundation.BorderStroke(1.dp, EC.Gold)
                 ) { Text("↺ Đặt lại vị trí chữ", color = EC.Gold, fontSize = 14.sp) }
             } else {
-                Text("✋ Kéo để di chuyển chữ\n🤏 Chụm 2 ngón để phóng to/thu nhỏ",
+                Text("✋ Kéo: di chuyển chữ\n🤏 Chụm 2 ngón: to/nhỏ",
                     color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 17.sp)
             }
         }

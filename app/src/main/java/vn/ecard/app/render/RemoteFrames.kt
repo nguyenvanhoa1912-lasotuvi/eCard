@@ -27,6 +27,13 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object RemoteFrames {
     private const val BASE = "https://nguyenvanhoa1912-lasotuvi.github.io/eCard/frames/"
+    /** Nguồn dự phòng cho ảnh (tên tệp không đổi nên dùng CDN được). Thử lần lượt. */
+    private val IMAGE_MIRRORS = listOf(
+        BASE,
+        "https://cdn.jsdelivr.net/gh/nguyenvanhoa1912-lasotuvi/eCard@main/frames/",
+        "https://raw.githubusercontent.com/nguyenvanhoa1912-lasotuvi/eCard/main/frames/"
+    )
+    private var appCtx: Context? = null
     private const val REFRESH_MS = 3 * 60 * 60 * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -39,6 +46,7 @@ object RemoteFrames {
     val version: StateFlow<Int> = _version
 
     fun init(ctx: Context) {
+        appCtx = ctx.applicationContext
         val d = File(ctx.applicationContext.filesDir, "rframes").apply { mkdirs() }
         if (dir == d && entries.isNotEmpty()) return
         dir = d
@@ -49,7 +57,8 @@ object RemoteFrames {
         scope.launch {
             val stale = !idx.exists() || System.currentTimeMillis() - idx.lastModified() > REFRESH_MS
             if (stale) {
-                val txt = runCatching { fetch(BASE + "index.json")?.toString(Charsets.UTF_8) }.getOrNull()
+                val txt = (runCatching { fetch(BASE + "index.json") }.getOrNull()
+                    ?: runCatching { fetch(IMAGE_MIRRORS[2] + "index.json") }.getOrNull())?.toString(Charsets.UTF_8)
                 if (txt != null && runCatching { parse(txt) }.isSuccess) {
                     val wasEmpty = entries.isEmpty()
                     idx.writeText(txt)
@@ -58,6 +67,7 @@ object RemoteFrames {
             }
             prefetchThumbs()
             cleanup()
+            prefetchUpcomingFull()
         }
     }
 
@@ -90,16 +100,50 @@ object RemoteFrames {
         if (!inFlight.add(name)) return
         scope.launch {
             try {
-                val bytes = fetch(BASE + name)
-                if (bytes != null && bytes.size > 1000) {
-                    val tmp = File(d, "$name.part")
-                    tmp.writeBytes(bytes)
-                    tmp.renameTo(File(d, name))
-                    ImageFrames.evict(name.removeSuffix(".jpg").removeSuffix("_t"))
-                    bump()
-                }
+                fetchImage(d, name)
             } finally { inFlight.remove(name) }
         }
+    }
+
+    /** Tải một ảnh qua các nguồn dự phòng; trả true nếu đã có trên máy. */
+    private fun fetchImage(d: File, name: String): Boolean {
+        val target = File(d, name)
+        if (target.exists()) return true
+        for (base in IMAGE_MIRRORS) {
+            val bytes = fetch(base + name) ?: continue
+            if (bytes.size < 1000 || !(bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte())) continue
+            val tmp = File(d, "$name.part")
+            tmp.writeBytes(bytes)
+            if (!tmp.renameTo(target)) { tmp.delete(); continue }
+            ImageFrames.evict(name.removeSuffix(".jpg").removeSuffix("_t"))
+            bump()
+            return true
+        }
+        return false
+    }
+
+    /** Chắc chắn có ảnh đầy đủ của khung (chờ tải xong). Dùng khi người dùng chọn khung hoặc bấm Lưu/Chia sẻ. */
+    suspend fun ensureFull(id: String): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val d = dir ?: return@withContext false
+        repeat(2) { if (fetchImage(d, "$id.jpg")) return@withContext true }
+        false
+    }
+
+    /** Mạng Wi-Fi: tải sẵn ảnh đầy đủ của các dịp sắp tới (≤ 14 ngày) để mở là dùng ngay. */
+    private fun prefetchUpcomingFull() {
+        val d = dir ?: return
+        val ctx = appCtx ?: return
+        val unmetered = runCatching {
+            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            !cm.isActiveNetworkMetered
+        }.getOrDefault(false)
+        if (!unmetered) return
+        val today = LocalDate.now()
+        val soon = Occasion.values().filter {
+            runCatching { (vn.ecard.app.data.OccasionCountdown.daysLeft(it, today) ?: -1L) in 0L..14L }.getOrDefault(false)
+        }.toSet()
+        entries.filter { e -> (e.expires == null || !today.isAfter(e.expires)) && e.occasions.any { it in soon } }
+            .forEach { fetchImage(d, "${it.file}.jpg") }
     }
 
     private fun prefetchThumbs() {
@@ -126,7 +170,8 @@ object RemoteFrames {
     private fun fetch(url: String): ByteArray? {
         val c = URL(url).openConnection() as HttpURLConnection
         return try {
-            c.connectTimeout = 10_000; c.readTimeout = 20_000
+            c.connectTimeout = 8_000; c.readTimeout = 25_000
+            c.instanceFollowRedirects = true
             c.setRequestProperty("Cache-Control", "no-cache")
             if (c.responseCode != 200) null else c.inputStream.use { it.readBytes() }
         } catch (_: Exception) { null } finally { c.disconnect() }
