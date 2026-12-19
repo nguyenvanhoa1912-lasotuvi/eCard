@@ -134,8 +134,8 @@ object RemoteFrames {
         val d = dir ?: return
         val ctx = appCtx ?: return
         val unmetered = runCatching {
-            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-            !cm.isActiveNetworkMetered
+            val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+            cm.isActiveNetworkMetered.not()
         }.getOrDefault(false)
         if (!unmetered) return
         val today = LocalDate.now()
