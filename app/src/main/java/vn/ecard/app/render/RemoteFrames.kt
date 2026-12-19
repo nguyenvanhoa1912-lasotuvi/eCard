@@ -34,6 +34,8 @@ object RemoteFrames {
         "https://raw.githubusercontent.com/nguyenvanhoa1912-lasotuvi/eCard/main/frames/"
     )
     private var appCtx: Context? = null
+    /** Khung đóng gói sẵn trong app (assets/rframes) → dùng ngay, không cần mạng. */
+    private var bundled: Set<String> = emptySet()
     private const val REFRESH_MS = 3 * 60 * 60 * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -53,7 +55,11 @@ object RemoteFrames {
         val idx = File(d, "index.json")
         // Danh sách đã lưu dùng ngay; danh sách mới chỉ áp dụng ngay nếu trước đó chưa có gì,
         // để khung đang chọn không bị đổi chỗ khi người dùng đang soạn thiệp.
-        runCatching { if (idx.exists()) entries = parse(idx.readText()) }
+        bundled = runCatching { ctx.assets.list("rframes")?.toSet() }.getOrNull() ?: emptySet()
+        runCatching {
+            entries = if (idx.exists()) parse(idx.readText())
+            else ctx.assets.open("rframes/index.json").use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+        }
         scope.launch {
             val stale = !idx.exists() || System.currentTimeMillis() - idx.lastModified() > REFRESH_MS
             if (stale) {
@@ -81,13 +87,23 @@ object RemoteFrames {
         val thumb = File(d, "${id}_t.jpg")
         val wantFull = targetW > 300f
         if (wantFull && full.exists()) return decode(full, sample)
+        if (wantFull && "$id.jpg" in bundled) return decodeAsset("$id.jpg", sample)
+        if (!wantFull && "${id}_t.jpg" in bundled) return decodeAsset("${id}_t.jpg", 1)
         if (wantFull) download("$id.jpg")
         if (thumb.exists()) return decode(thumb, 1)
         download("${id}_t.jpg")
         return null
     }
 
-    fun hasFull(id: String): Boolean = dir?.let { File(it, "$id.jpg").exists() } ?: false
+    fun hasFull(id: String): Boolean = "$id.jpg" in bundled || (dir?.let { File(it, "$id.jpg").exists() } ?: false)
+
+    private fun decodeAsset(name: String, sample: Int): Bitmap? = runCatching {
+        appCtx!!.assets.open("rframes/$name").use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply {
+                inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888
+            })
+        }
+    }.getOrNull()
 
     private fun decode(f: File, sample: Int): Bitmap? = runCatching {
         BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply {
@@ -108,7 +124,7 @@ object RemoteFrames {
     /** Tải một ảnh qua các nguồn dự phòng; trả true nếu đã có trên máy. */
     private fun fetchImage(d: File, name: String): Boolean {
         val target = File(d, name)
-        if (target.exists()) return true
+        if (target.exists() || name in bundled) return true
         for (base in IMAGE_MIRRORS) {
             val bytes = fetch(base + name) ?: continue
             if (bytes.size < 1000 || !(bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte())) continue
