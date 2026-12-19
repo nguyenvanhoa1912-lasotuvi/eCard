@@ -146,20 +146,13 @@ fun PaintingEditor(layout: PaintLayout, onClose: () -> Unit) {
                         }
                     }
             ) else CircularProgressIndicator()
-            androidx.compose.material3.TextButton(
-                onClick = { stampOn = !stampOn; Branding.setEnabled(ctx, stampOn) },
-                modifier = Modifier.align(Alignment.TopEnd)
-            ) { Text(if (stampOn) "✦ Dấu eCard: Bật" else "Dấu eCard: Tắt", color = if (stampOn) EC.Gold else EC.Muted, fontSize = 11.sp) }
-            if (spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f) {
-                androidx.compose.material3.TextButton(
-                    onClick = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },
-                    modifier = Modifier.align(Alignment.BottomEnd)
-                ) { Text("↺ Đặt lại vị trí", color = EC.Gold, fontSize = 12.sp) }
-            } else {
-                Text("Kéo để di chuyển chữ · chụm 2 ngón để phóng to/thu nhỏ", color = EC.Muted, fontSize = 10.sp,
-                    modifier = Modifier.align(Alignment.BottomCenter))
-            }
         }
+        PreviewToolbar(
+            moved = spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f,
+            onReset = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },
+            stampOn = stampOn,
+            onStamp = { stampOn = it; Branding.setEnabled(ctx, it) }
+        )
         val tabs = listOf("Mẫu câu", "Bố cục · Tranh nền", "Chữ", "Ảnh nền")
         ScrollableTabRow(selectedTabIndex = tab, containerColor = EC.Surface, edgePadding = 8.dp) {
             tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }

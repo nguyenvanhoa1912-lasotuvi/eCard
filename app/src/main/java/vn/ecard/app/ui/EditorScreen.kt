@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -206,20 +207,13 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
                         }
                 )
             } else CircularProgressIndicator()
-            androidx.compose.material3.TextButton(
-                onClick = { stampOn = !stampOn; Branding.setEnabled(ctx, stampOn) },
-                modifier = Modifier.align(Alignment.TopEnd)
-            ) { Text(if (stampOn) "✦ Dấu eCard: Bật" else "Dấu eCard: Tắt", color = if (stampOn) EC.Gold else EC.Muted, fontSize = 11.sp) }
-            if (spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f) {
-                androidx.compose.material3.TextButton(
-                    onClick = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },
-                    modifier = Modifier.align(Alignment.BottomEnd)
-                ) { Text("↺ Đặt lại vị trí", color = EC.Gold, fontSize = 12.sp) }
-            } else {
-                Text("Kéo để di chuyển chữ · chụm 2 ngón để phóng to/thu nhỏ", color = EC.Muted, fontSize = 10.sp,
-                    modifier = Modifier.align(Alignment.BottomCenter))
-            }
         }
+        PreviewToolbar(
+            moved = spec.offX != 0f || spec.offY != 0f || spec.zoom != 1f,
+            onReset = { spec = spec.copy(offX = 0f, offY = 0f, zoom = 1f) },
+            stampOn = stampOn,
+            onStamp = { stampOn = it; Branding.setEnabled(ctx, it) }
+        )
 
         val tabs = listOf("Mẫu thiệp", "Lời chúc", "Ngôn ngữ", "Chữ", "Ảnh nền")
         ScrollableTabRow(selectedTabIndex = tab, containerColor = EC.Surface, edgePadding = 8.dp) {
@@ -296,7 +290,9 @@ private fun TemplateTab(spec: CardSpec, onChange: (CardSpec) -> Unit) {
                             .border(if (sel) 3.dp else 1.dp, if (sel) EC.Gold else EC.Muted.copy(alpha = 0.4f), RoundedCornerShape(4.dp))
                     )
                     Text(name, fontSize = 11.sp, color = if (sel) EC.Gold else EC.Text, maxLines = 2, lineHeight = 13.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -481,5 +477,36 @@ fun PhraseCard(ph: Phrase, onClick: (() -> Unit)? = null, footer: (@Composable (
         Text(ph.text.zh, color = EC.Gold, fontSize = 15.sp)
         if (ph.source != null) Text("Nguồn: ${ph.source}", color = EC.Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
         footer?.invoke()
+    }
+}
+
+/** Thanh công cụ dưới khung xem trước: hướng dẫn kéo/chụm chữ (hoặc nút đặt lại) và công tắc dấu eCard. */
+@Composable
+internal fun PreviewToolbar(moved: Boolean, onReset: () -> Unit, stampOn: Boolean, onStamp: (Boolean) -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+            if (moved) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onReset,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, EC.Gold)
+                ) { Text("↺ Đặt lại vị trí chữ", color = EC.Gold, fontSize = 14.sp) }
+            } else {
+                Text("✋ Kéo để di chuyển chữ\n🤏 Chụm 2 ngón để phóng to/thu nhỏ",
+                    color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 17.sp)
+            }
+        }
+        Text("Dấu eCard", color = if (stampOn) EC.Gold else Color.White.copy(alpha = 0.7f), fontSize = 14.sp,
+            modifier = Modifier.padding(end = 6.dp))
+        androidx.compose.material3.Switch(
+            checked = stampOn, onCheckedChange = onStamp,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = Color(0xFF2A1E00), checkedTrackColor = EC.Gold,
+                uncheckedThumbColor = Color.White.copy(alpha = 0.8f), uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+            )
+        )
     }
 }
