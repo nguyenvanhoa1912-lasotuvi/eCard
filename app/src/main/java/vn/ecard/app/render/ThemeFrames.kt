@@ -50,6 +50,19 @@ object ThemeFrames {
     /** Số khung vẽ vector của dịp (khung ảnh đánh số tiếp theo). */
     private fun vectorCount(o: Occasion): Int = if (group(o) != null) 3 else 0
 
+    /** Mã khung mạng (nếu khung đang chọn là khung tải từ mạng). */
+    fun remoteId(o: Occasion, index: Int): String? {
+        val vc = vectorCount(o)
+        val imgs = ImageFrames.list(o)
+        if (imgs.isEmpty()) return null
+        val e = when {
+            index > vc -> imgs[(index - vc - 1).coerceIn(0, imgs.size - 1)]
+            vc == 0 -> imgs[0]
+            else -> return null
+        }
+        return if (e.remote) e.file else null
+    }
+
     fun labels(o: Occasion): List<String> = vectorLabels(o) + ImageFrames.list(o).map { it.label }
 
     private fun vectorLabels(o: Occasion): List<String> = when (group(o)) {

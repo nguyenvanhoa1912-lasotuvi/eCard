@@ -34,7 +34,9 @@ object ImageFrames {
         val hideTitle: Boolean = false,
         val expires: LocalDate? = null,
         /** Nền tối → chữ sáng. */
-        val dark: Boolean = false
+        val dark: Boolean = false,
+        /** Khung tải từ mạng (RemoteFrames), không nằm trong assets. */
+        val remote: Boolean = false
     )
 
     private val NY_END: LocalDate = LocalDate.of(2027, 1, 31)
@@ -95,20 +97,33 @@ object ImageFrames {
 
     fun init(ctx: android.content.Context) {
         if (assets == null) assets = ctx.applicationContext.assets
+        RemoteFrames.init(ctx)
+    }
+
+    /** Bỏ ảnh đã giải mã của một khung khỏi bộ nhớ đệm (khi vừa tải xong bản đầy đủ). */
+    fun evict(file: String) {
+        cache.snapshot().keys.filter { it.startsWith("$file@") }.forEach { cache.remove(it) }
     }
 
     /** Các khung còn hiệu lực của một dịp (khung in năm cũ tự ẩn). */
     fun list(o: Occasion, today: LocalDate = LocalDate.now()): List<Entry> =
-        ALL.filter { o in it.occasions && (it.expires == null || !today.isAfter(it.expires)) }
+        RemoteFrames.list(o, today) + ALL.filter { o in it.occasions && (it.expires == null || !today.isAfter(it.expires)) }
 
-    private fun bitmap(file: String, targetW: Float): Bitmap? {
-        val am = assets ?: return null
+    private fun bitmap(e: Entry, targetW: Float): Bitmap? {
+        val file = e.file
         val sample = when {
             targetW <= 1080f / 6 -> 8
             targetW <= 1080f / 3 -> 4
             targetW <= 1080f / 1.6f -> 2
             else -> 1
         }
+        if (e.remote) {
+            val full = targetW > 300f && RemoteFrames.hasFull(file)
+            val key = "$file@" + (if (full) "f$sample" else "t")
+            cache.get(key)?.let { return it }
+            return RemoteFrames.bitmap(file, targetW, sample)?.also { if (full || targetW <= 300f) cache.put(key, it) }
+        }
+        val am = assets ?: return null
         val key = "$file@$sample"
         cache.get(key)?.let { return it }
         return runCatching {
@@ -122,7 +137,7 @@ object ImageFrames {
 
     fun draw(cv: Canvas, w: Float, h: Float, e: Entry): FrameResult {
         val u = w / 1000f
-        val bmp = bitmap(e.file, w)
+        val bmp = bitmap(e, w)
         // Ảnh 4:5 trải hết chiều ngang; khổ vuông cắt bớt trên dưới, khổ story nối dải giấy trên dưới.
         val s = w / 1080f
         val dh = 1350f * s

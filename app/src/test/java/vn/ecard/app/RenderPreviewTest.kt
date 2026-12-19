@@ -52,6 +52,31 @@ class RenderPreviewTest {
     }
 
     @Test
+    fun renderRemoteFrames() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        // Giả lập khung đã tải: chép docs/frames vào bộ nhớ app trước khi khởi tạo.
+        val src = File("../docs/frames")
+        val dst = File(ctx.filesDir, "rframes").apply { mkdirs() }
+        src.listFiles()?.forEach { it.copyTo(File(dst, it.name), overwrite = true) }
+        CardFonts.init(ctx)
+        val out = File("build/previews").apply { mkdirs() }
+        val ids = org.json.JSONObject(File(src, "index.json").readText()).getJSONArray("frames")
+        for (o in listOf(Occasion.CHRISTMAS, Occasion.NEW_YEAR)) {
+            val ph = PhraseLibrary.byOccasion(o).first()
+            val n = vn.ecard.app.render.ImageFrames.list(o, java.time.LocalDate.of(2026, 12, 20)).count { it.remote }
+            for (f in 1..n) {
+                val spec = CardSpec(occasion = o, frame = f, langs = listOf(Lang.VI, Lang.EN),
+                    message = Lang.values().associateWith { ph.text.get(it) }, signature = "Gia đình Hòa",
+                    font = CardFont.CALLI_CLASSIC)
+                FileOutputStream(File(out, "96_R_${o.name}_${f.toString().padStart(2, '0')}.png")).use {
+                    CardRenderer.render(spec, 0.5f).compress(Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
+        }
+        check(ids.length() > 0)
+    }
+
+    @Test
     fun renderStamp() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         CardFonts.init(ctx)

@@ -1,0 +1,477 @@
+{
+ "version": 1,
+ "frames": [
+  {
+   "id": "noel26_01",
+   "label": "Nhà thờ · tượng Mẹ",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.14,
+    0.31,
+    0.86,
+    0.51
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_02",
+   "label": "Nhà thờ đá",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.14,
+    0.31,
+    0.86,
+    0.56
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_03",
+   "label": "Nhà thờ · đường làng",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.14,
+    0.31,
+    0.86,
+    0.55
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_04",
+   "label": "Nhà thờ trắng",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.15,
+    0.3,
+    0.85,
+    0.5
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_05",
+   "label": "Nhà thờ trắng · tượng",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.15,
+    0.3,
+    0.85,
+    0.5
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_06",
+   "label": "Nhà thờ Lớn",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.15,
+    0.3,
+    0.85,
+    0.5
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_07",
+   "label": "Phố Noel Hà Nội",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.14,
+    0.33,
+    0.86,
+    0.6
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "noel26_08",
+   "label": "Phố Noel Sài Gòn",
+   "occasions": [
+    "CHRISTMAS"
+   ],
+   "area": [
+    0.14,
+    0.33,
+    0.86,
+    0.54
+   ],
+   "title": "#A51F24",
+   "body": "#2D4A2E",
+   "ornament": "#B08A3E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2026-12-31"
+  },
+  {
+   "id": "ny27_01",
+   "label": "Nhà thờ Đức Bà",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.54
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_02",
+   "label": "Phố hoa Sài Gòn",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.6
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_03",
+   "label": "Ô Quan Chưởng",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.6
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_04",
+   "label": "Phố cổ Hội An",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_05",
+   "label": "Hội cờ người",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_06",
+   "label": "Chùa Thiên Mụ",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.6
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_07",
+   "label": "Chợ Bến Thành",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.55
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_08",
+   "label": "Tháp Chàm",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.56
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_09",
+   "label": "Chùa Một Cột",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.61
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_10",
+   "label": "Cửa thành cổ",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_11",
+   "label": "Non nước · chùa",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.61
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_12",
+   "label": "Chợ nổi miền Tây",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_13",
+   "label": "Đền tưởng niệm",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_14",
+   "label": "Tranh làng quê",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_15",
+   "label": "Vịnh Hạ Long",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  },
+  {
+   "id": "ny27_16",
+   "label": "Ruộng bậc thang",
+   "occasions": [
+    "NEW_YEAR",
+    "TET"
+   ],
+   "area": [
+    0.12,
+    0.34,
+    0.88,
+    0.62
+   ],
+   "title": "#B01E23",
+   "body": "#5A2A1E",
+   "ornament": "#C9A24E",
+   "hideTitle": true,
+   "dark": false,
+   "expires": "2027-02-28"
+  }
+ ]
+}

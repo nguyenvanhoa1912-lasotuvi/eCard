@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -111,11 +112,12 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var stampOn by remember { mutableStateOf(Branding.enabled(ctx)) }
+    val remoteVer by vn.ecard.app.render.RemoteFrames.version.collectAsState()
     var boxSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize(1, 1)) }
 
     BackHandler(onBack = onClose)
 
-    LaunchedEffect(spec, stampOn) {
+    LaunchedEffect(spec, stampOn, remoteVer) {
         val bmp = withContext(Dispatchers.Default) { CardRenderer.render(spec, 0.5f).let { if (stampOn) Branding.stamp(it, spec.occasion.solemn) else it } }
         preview = bmp.asImageBitmap()
     }
@@ -131,6 +133,18 @@ fun EditorScreen(occasion: Occasion, phrase: Phrase?, onClose: () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
+            // Khung tải từ mạng: chờ ảnh đầy đủ về máy rồi mới xuất thiệp.
+            val rid = if (spec.photo == null) ThemeFrames.remoteId(spec.occasion, spec.frame) else null
+            if (rid != null && !vn.ecard.app.render.RemoteFrames.hasFull(rid)) {
+                withContext(Dispatchers.Default) { CardRenderer.render(spec, 0.5f) } // kích hoạt tải
+                var waited = 0
+                while (!vn.ecard.app.render.RemoteFrames.hasFull(rid) && waited < 20_000) { kotlinx.coroutines.delay(300); waited += 300 }
+                if (!vn.ecard.app.render.RemoteFrames.hasFull(rid)) {
+                    Toast.makeText(ctx, "Chưa tải xong khung này. Anh/chị kiểm tra kết nối mạng rồi thử lại nhé.", Toast.LENGTH_LONG).show()
+                    busy = false
+                    return@launch
+                }
+            }
             val solemn = spec.occasion.solemn
             val full = withContext(Dispatchers.Default) {
                 CardRenderer.render(spec, 1f).let { if (stampOn) Branding.stamp(it, solemn) else it }
@@ -263,7 +277,8 @@ private fun TemplateTab(spec: CardSpec, onChange: (CardSpec) -> Unit) {
     if (ThemeFrames.has(spec.occasion)) {
         Label("Khung theo chủ đề")
         val labels = ThemeFrames.labels(spec.occasion)
-        val frameThumbs = remember(spec.occasion, spec.aspect) {
+        val rv by vn.ecard.app.render.RemoteFrames.version.collectAsState()
+        val frameThumbs = remember(spec.occasion, spec.aspect, rv) {
             (1..labels.size).associateWith {
                 CardRenderer.render(spec.copy(frame = it, photo = null, message = emptyMap(), signature = "", bigWord = "", langs = listOf(spec.langs.firstOrNull() ?: Lang.VI)), 0.12f).asImageBitmap()
             }
