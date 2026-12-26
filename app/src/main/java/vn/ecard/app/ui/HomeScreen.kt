@@ -253,16 +253,16 @@ private fun PaintingTile(l: PaintLayout, onClick: () -> Unit) {
                     drawRect(Color(0xFFE8C25A), androidx.compose.ui.geometry.Offset(cx, cy), androidx.compose.ui.geometry.Size(c, c))
                 }
                 // Triện đỏ
-                val sz = fw * 0.13f
+                val sz = fw * 0.11f
                 drawRoundRect(Color(0xFFB3261E), androidx.compose.ui.geometry.Offset(x0 + fw - b - sz * 1.35f, fh - b - sz * 1.35f),
                     androidx.compose.ui.geometry.Size(sz, sz), androidx.compose.ui.geometry.CornerRadius(2f, 2f))
             }
             when (l) {
                 PaintLayout.HAN_VERTICAL -> Text("福", fontFamily = han, color = Color(0xFF9E1B16), fontSize = 46.sp)
-                PaintLayout.VN_STEP -> Box(Modifier.fillMaxWidth(0.62f).height(70.dp)) {
-                    Text("Phúc", fontFamily = viet, color = ink, fontSize = 30.sp, modifier = Modifier.align(Alignment.TopStart))
-                    Text("An", fontFamily = viet, color = ink, fontSize = 22.sp, modifier = Modifier.align(Alignment.Center).padding(start = 18.dp, top = 6.dp))
-                    Text("Khang", fontFamily = viet, color = ink, fontSize = 20.sp, modifier = Modifier.align(Alignment.BottomEnd))
+                PaintLayout.VN_STEP -> Box(Modifier.fillMaxWidth(0.54f).height(66.dp).padding(bottom = 10.dp)) {
+                    Text("Phúc", fontFamily = viet, color = ink, fontSize = 25.sp, modifier = Modifier.align(Alignment.TopStart))
+                    Text("An", fontFamily = viet, color = ink, fontSize = 19.sp, modifier = Modifier.align(Alignment.Center).padding(start = 10.dp, top = 4.dp))
+                    Text("Khang", fontFamily = viet, color = ink, fontSize = 16.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp))
                 }
                 else -> Text("Phúc", fontFamily = viet, color = ink, fontSize = 38.sp)
             }
