@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import vn.ecard.app.R
 import androidx.compose.foundation.border
@@ -95,9 +96,9 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
                             Text(e.type.icon, fontSize = 18.sp)
                             Spacer(Modifier.width(8.dp))
                             Text(e.name, color = EC.Text, modifier = Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
-                            Text(
-                                if (left == 0L) "Hôm nay" else if (left == 1L) "Ngày mai" else "còn $left ngày",
-                                color = if (left <= 3) EC.Gold else EC.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            CountdownBadge(
+                                if (left == 0L) "Hôm nay" else if (left == 1L) "Ngày mai" else "Còn $left ngày",
+                                big = true
                             )
                         }
                     }
@@ -111,22 +112,7 @@ fun HomeScreen(upcoming: List<CalEvent>, onOpen: (Occasion, String?) -> Unit, on
             )
         }
         items(PaintLayout.values().toList()) { l ->
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(104.dp)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFF3E7CF), Color(0xFFD9C7A3))), RoundedCornerShape(14.dp))
-                    .border(1.dp, EC.Gold.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                    .clickable { onOpenPainting(l) }
-                    .padding(8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(l.icon, fontSize = 28.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Text(l.label, color = Color(0xFF3B2A1A), fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 14.sp, maxLines = 2, fontWeight = FontWeight.SemiBold)
-                }
-            }
+            PaintingTile(l) { onOpenPainting(l) }
         }
         Category.values().forEach { cat ->
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -192,12 +178,97 @@ private fun OccasionTile(o: Occasion, daysLeft: Long? = null, onClick: () -> Uni
             Text(o.title.zh, color = EC.Muted, fontSize = 11.sp, maxLines = 1)
         }
         if (daysLeft != null && daysLeft <= 30) {
-            Text(
-                if (daysLeft == 0L) "Hôm nay" else "Còn $daysLeft ngày",
-                color = Color(0xFF3B2A1A), fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopEnd)
-                    .background(EC.Gold, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
-            )
+            CountdownBadge(if (daysLeft == 0L) "Hôm nay" else "Còn $daysLeft ngày", Modifier.align(Alignment.TopEnd))
         }
+    }
+}
+
+/** Nhãn đếm ngược nổi 3D: nền vàng óng, chữ trắng đậm có bóng — nhìn thấy ngay khi mở app. */
+@Composable
+fun CountdownBadge(text: String, modifier: Modifier = Modifier, big: Boolean = false) {
+    val shape = RoundedCornerShape(if (big) 12.dp else 9.dp)
+    Box(
+        modifier
+            .shadow(if (big) 6.dp else 4.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFD866), Color(0xFFF0A81C), Color(0xFFB87206))), shape)
+            .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFFFF3C4), Color(0xFF8A5200))), shape)
+            .padding(horizontal = if (big) 10.dp else 7.dp, vertical = if (big) 4.dp else 2.dp)
+    ) {
+        Text(
+            text, color = Color.White, fontWeight = FontWeight.ExtraBold,
+            fontSize = if (big) 13.sp else 10.5.sp, maxLines = 1,
+            style = androidx.compose.ui.text.TextStyle(
+                shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA5A3300), androidx.compose.ui.geometry.Offset(0f, 2f), 3f)
+            )
+        )
+    }
+}
+
+/** Nút Tranh thư pháp: khung gỗ cổ, giấy dó, chữ Phúc (Việt) hoặc 福 (Hán phồn thể), triện đỏ. */
+@Composable
+private fun PaintingTile(l: PaintLayout, onClick: () -> Unit) {
+    val viet = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(R.font.kolker))
+    val han = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(R.font.yujiboku))
+    val ink = Color(0xFF2A1A10)
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .shadow(5.dp, shape)
+            .background(Brush.verticalGradient(listOf(EC.Surface2, EC.Surface)), shape)
+            .border(1.dp, EC.Gold.copy(alpha = 0.55f), shape)
+            .clickable(onClick = onClick)
+            .padding(7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                val w = size.width; val h = size.height
+                val fw = w * 0.80f; val fh = h
+                val x0 = (w - fw) / 2f
+                // Khung gỗ
+                drawRoundRect(
+                    Brush.linearGradient(listOf(Color(0xFF7A3E17), Color(0xFF3B1A08), Color(0xFF6A3412)),
+                        androidx.compose.ui.geometry.Offset(x0, 0f), androidx.compose.ui.geometry.Offset(x0 + fw, fh)),
+                    topLeft = androidx.compose.ui.geometry.Offset(x0, 0f),
+                    size = androidx.compose.ui.geometry.Size(fw, fh),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(5f, 5f)
+                )
+                val b = fw * 0.09f
+                // Viền vàng trong khung
+                drawRect(Color(0xFFD9B25A), androidx.compose.ui.geometry.Offset(x0 + b * 0.55f, b * 0.55f),
+                    androidx.compose.ui.geometry.Size(fw - b * 1.1f, fh - b * 1.1f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2f))
+                // Giấy dó
+                drawRect(
+                    Brush.radialGradient(listOf(Color(0xFFFBF3DF), Color(0xFFEAD9B4)),
+                        androidx.compose.ui.geometry.Offset(w / 2f, fh / 2f), fw * 0.7f),
+                    androidx.compose.ui.geometry.Offset(x0 + b, b),
+                    androidx.compose.ui.geometry.Size(fw - 2 * b, fh - 2 * b)
+                )
+                // Góc trang trí
+                val c = b * 0.55f
+                listOf(x0 + b * 0.28f to b * 0.28f, x0 + fw - b * 0.28f - c to b * 0.28f,
+                    x0 + b * 0.28f to fh - b * 0.28f - c, x0 + fw - b * 0.28f - c to fh - b * 0.28f - c).forEach { (cx, cy) ->
+                    drawRect(Color(0xFFE8C25A), androidx.compose.ui.geometry.Offset(cx, cy), androidx.compose.ui.geometry.Size(c, c))
+                }
+                // Triện đỏ
+                val sz = fw * 0.13f
+                drawRoundRect(Color(0xFFB3261E), androidx.compose.ui.geometry.Offset(x0 + fw - b - sz * 1.35f, fh - b - sz * 1.35f),
+                    androidx.compose.ui.geometry.Size(sz, sz), androidx.compose.ui.geometry.CornerRadius(2f, 2f))
+            }
+            when (l) {
+                PaintLayout.HAN_VERTICAL -> Text("福", fontFamily = han, color = Color(0xFF9E1B16), fontSize = 46.sp)
+                PaintLayout.VN_STEP -> Box(Modifier.fillMaxWidth(0.62f).height(70.dp)) {
+                    Text("Phúc", fontFamily = viet, color = ink, fontSize = 30.sp, modifier = Modifier.align(Alignment.TopStart))
+                    Text("An", fontFamily = viet, color = ink, fontSize = 22.sp, modifier = Modifier.align(Alignment.Center).padding(start = 18.dp, top = 6.dp))
+                    Text("Khang", fontFamily = viet, color = ink, fontSize = 20.sp, modifier = Modifier.align(Alignment.BottomEnd))
+                }
+                else -> Text("Phúc", fontFamily = viet, color = ink, fontSize = 38.sp)
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(l.label, color = EC.Gold, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 14.sp,
+            maxLines = 2, fontWeight = FontWeight.SemiBold)
     }
 }

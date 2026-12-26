@@ -131,9 +131,11 @@ private fun EventRow(e: CalEvent, today: LocalDate, onToggleHoliday: (String, Bo
                     color = EC.Muted, fontSize = 12.sp
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(if (left == 0L) "HÔM NAY" else "$left", color = if (left <= 7) EC.Gold else EC.Text, fontSize = if (left == 0L) 14.sp else 22.sp, fontWeight = FontWeight.Bold)
-                if (left > 0) Text("ngày", color = EC.Muted, fontSize = 11.sp)
+            if (left <= 30) {
+                CountdownBadge(if (left == 0L) "Hôm nay" else if (left == 1L) "Ngày mai" else "Còn $left ngày", big = true)
+            } else Column(horizontalAlignment = Alignment.End) {
+                Text("$left", color = EC.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("ngày", color = EC.Muted, fontSize = 11.sp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
